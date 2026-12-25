@@ -1,6 +1,7 @@
 package com.example.cards.controller;
 
 import com.example.cards.common.constant.CardsConstants;
+import com.example.cards.common.dto.CardsContactInfoDto;
 import com.example.cards.common.dto.ResponseDto;
 import com.example.cards.dto.RequestCardDto;
 import com.example.cards.dto.ResponseCardDto;
@@ -9,6 +10,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +23,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/cards")
 @RequiredArgsConstructor
 public class CardController {
 
     private final ICardService cardService;
+    private final Environment environment;
+    @Value("${image.version}")
+    private String imageVersion;
+    private final CardsContactInfoDto CardsContactInfoDto;
 
     @PostMapping("/create")
     public ResponseEntity<ResponseDto> createCard(@Valid @RequestParam
@@ -71,4 +80,19 @@ public class CardController {
         return ResponseEntity.ok(new ResponseDto(CardsConstants.STATUS_200, CardsConstants.MESSAGE_200_DELETE));
     }
 
+
+    @GetMapping("/greeting")
+    public ResponseEntity<Map<String,String>> getGreeting() {
+        return ResponseEntity.ok(Map.of("greeting", environment.getProperty("HELLO_WORLD", "Hello World!")));
+    }
+
+    @GetMapping("/build-info")
+    public ResponseEntity<String> getImageVersion() {
+        return ResponseEntity.ok(imageVersion);
+    }
+
+    @GetMapping("/contact-info")
+    public ResponseEntity<CardsContactInfoDto> getAccountsContactInfo() {
+        return ResponseEntity.ok(CardsContactInfoDto);
+    }
 }
