@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,11 +29,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/cards")
 @RequiredArgsConstructor
+@RefreshScope
 public class CardController {
 
     private final ICardService cardService;
     private final Environment environment;
-    @Value("${image.version}")
+    @Value("${build.version}")
     private String imageVersion;
     private final CardsContactInfoDto CardsContactInfoDto;
 
